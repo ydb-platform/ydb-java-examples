@@ -88,7 +88,7 @@ public final class TopicExample {
             createTopic(topicClient, topicPath);
             try {
                 CompletableFuture<Status> alteration =
-                // [BEGIN topic_alter]
+                // [START topic_alter]
                 topicClient.alterTopic(topicPath, AlterTopicSettings.newBuilder()
                                 .addAddConsumer(Consumer.newBuilder()
                                         .setName("new-consumer")
@@ -100,7 +100,7 @@ public final class TopicExample {
                                 .build());
                 // [END topic_alter]
                 alteration.join().expectSuccess();
-                // [BEGIN topic_describe]
+                // [START topic_describe]
                 Result<TopicDescription> topicDescriptionResult = topicClient.describeTopic(topicPath)
                         .join();
                 TopicDescription description = topicDescriptionResult.getValue();
@@ -128,7 +128,7 @@ public final class TopicExample {
     }
 
     private static void initializeTransport(String connString) {
-        // [BEGIN topic_init]
+        // [START topic_init]
         try (GrpcTransport transport = GrpcTransport.forConnectionString(connString)
                 .withAuthProvider(CloudAuthHelper.getAuthProviderFromEnviron())
                 .build()) {
@@ -139,7 +139,7 @@ public final class TopicExample {
 
     private static void initializeTopicClient(GrpcTransport transport) {
         ExecutorService compressionExecutor = Executors.newSingleThreadExecutor();
-        // [BEGIN topic_client]
+        // [START topic_client]
         try (TopicClient topicClient = TopicClient.newClient(transport)
                       .setCompressionExecutor(compressionExecutor)
                       .build()) {
@@ -151,7 +151,7 @@ public final class TopicExample {
 
     private static void dropTopic(TopicClient topicClient, String topicPath) {
         CompletableFuture<Status> dropping =
-        // [BEGIN topic_drop]
+        // [START topic_drop]
         topicClient.dropTopic(topicPath);
         // [END topic_drop]
         dropping.join().expectSuccess();
@@ -159,7 +159,7 @@ public final class TopicExample {
 
     private static void createTopic(TopicClient topicClient, String topicPath) {
         CompletableFuture<Status> creation =
-        // [BEGIN topic_create]
+        // [START topic_create]
         topicClient.createTopic(topicPath, CreateTopicSettings.newBuilder()
                         // Optional
                         .setSupportedCodecs(SupportedCodecs.newBuilder()
@@ -179,7 +179,7 @@ public final class TopicExample {
     }
 
     private static WriterSettings writerSettings(String topicPath) {
-        // [BEGIN topic_writer_settings]
+        // [START topic_writer_settings]
         String producerAndGroupID = "group-id";
         WriterSettings settings = WriterSettings.newBuilder()
               .setTopicPath(topicPath)
@@ -193,7 +193,7 @@ public final class TopicExample {
     private static void initializeSyncWriter(TopicClient topicClient, String topicPath) throws Exception {
         SyncWriter writer = topicClient.createSyncWriter(writerSettings(topicPath));
         try {
-            // [BEGIN topic_sync_writer_init_wait]
+            // [START topic_sync_writer_init_wait]
             try {
                 writer.initAndWait();
                 logger.info("Init finished successfully");
@@ -209,14 +209,14 @@ public final class TopicExample {
 
     private static void write(TopicClient topicClient, String topicPath) throws Exception {
         WriterSettings settings = writerSettings(topicPath);
-        // [BEGIN topic_sync_writer]
+        // [START topic_sync_writer]
         SyncWriter writer = topicClient.createSyncWriter(settings);
         // [END topic_sync_writer]
         try {
-            // [BEGIN topic_sync_writer_init]
+            // [START topic_sync_writer_init]
             writer.init();
             // [END topic_sync_writer_init]
-            // [BEGIN topic_write_sync]
+            // [START topic_write_sync]
             writer.send(Message.of("11".getBytes()));
 
             long timeoutSeconds = 5; // How long should we wait for a message to be put into sending buffer
@@ -245,7 +245,7 @@ public final class TopicExample {
 
     private static void writeAsync(TopicClient topicClient, String topicPath) throws Exception {
         WriterSettings settings = writerSettings(topicPath);
-        // [BEGIN topic_async_writer]
+        // [START topic_async_writer]
         AsyncWriter writer = topicClient.createAsyncWriter(settings);
 
         // Init in background
@@ -257,7 +257,7 @@ public final class TopicExample {
                 });
         // [END topic_async_writer]
         try {
-            // [BEGIN topic_write_async]
+            // [START topic_write_async]
             try {
               // Non-blocking. Throws QueueOverflowException if send queue is full
               writer.send(Message.of("33".getBytes()));
@@ -267,7 +267,7 @@ public final class TopicExample {
             // [END topic_write_async]
             byte[] message = bytes("message");
             CompletableFuture<WriteAck> acknowledgement =
-            // [BEGIN topic_write_ack]
+            // [START topic_write_ack]
             writer.send(Message.of(message))
                   .whenComplete((result, ex) -> {
                       if (ex != null) {
@@ -292,7 +292,7 @@ public final class TopicExample {
                   });
             // [END topic_write_ack]
             acknowledgement.get(30, TimeUnit.SECONDS);
-            // [BEGIN topic_write_metadata]
+            // [START topic_write_metadata]
             List<MetadataItem> metadataItems = Arrays.asList(
                     new MetadataItem("meta-key", "meta-value".getBytes()),
                     new MetadataItem("another-key", "value".getBytes())
@@ -304,7 +304,7 @@ public final class TopicExample {
             );
             // [END topic_write_metadata]
             CompletableFuture<WriteAck> metadataAcknowledgement =
-            // [BEGIN topic_write_metadata_add]
+            // [START topic_write_metadata_add]
             writer.send(
                     Message.newBuilder().setData(bytes("message-data"))
                             .addMetadataItem(new MetadataItem("meta-key", "meta-value".getBytes()))
@@ -323,7 +323,7 @@ public final class TopicExample {
         topicClient.createTopic(topicPath, CreateTopicSettings.newBuilder()
                 .setSupportedCodecs(SupportedCodecs.newBuilder().addCodec(Codec.ZSTD).build())
                 .addConsumer(Consumer.newBuilder().setName("codec").build()).build()).join().expectSuccess();
-        // [BEGIN topic_codec]
+        // [START topic_codec]
         String producerAndGroupID = "group-id";
         WriterSettings settings = WriterSettings.newBuilder()
                 .setTopicPath(topicPath)
@@ -351,7 +351,7 @@ public final class TopicExample {
     }
 
     private static ReaderSettings readerSettings(String topicPath, String consumerName) {
-        // [BEGIN topic_reader_settings]
+        // [START topic_reader_settings]
         ReaderSettings settings = ReaderSettings.newBuilder()
               .setConsumerName(consumerName)  // name of the consumer registered on the topic
               .addTopic(TopicReadSettings.newBuilder()
@@ -367,7 +367,7 @@ public final class TopicExample {
     private static void readSync(TopicClient topicClient, String topicPath, String consumer, boolean commit)
             throws Exception {
         ReaderSettings settings = readerSettings(topicPath, consumer);
-        // [BEGIN topic_sync_reader]
+        // [START topic_sync_reader]
         SyncReader reader = topicClient.createSyncReader(settings);
         // [END topic_sync_reader]
         List<String> received = new ArrayList<>();
@@ -378,7 +378,7 @@ public final class TopicExample {
             if (received.size() == EXPECTED.size()) throw new ScenarioComplete();
         };
         try {
-            // [BEGIN topic_sync_reader_init]
+            // [START topic_sync_reader_init]
             try {
                 reader.initAndWait();
                 logger.info("Init finished successfully");
@@ -388,7 +388,7 @@ public final class TopicExample {
             }
             // [END topic_sync_reader_init]
             try {
-                // [BEGIN topic_read_one]
+                // [START topic_read_one]
                 while(true) {
                   tech.ydb.topic.read.Message message = reader.receive();
                   process(message);
@@ -405,7 +405,7 @@ public final class TopicExample {
 
     private static void commitOne(tech.ydb.topic.read.Message message) {
         CompletableFuture<Void> completion =
-        // [BEGIN topic_read_commit]
+        // [START topic_read_commit]
         message.commit()
                .whenComplete((result, ex) -> {
                    if (ex != null) {
@@ -423,7 +423,7 @@ public final class TopicExample {
     private static void readAsync(TopicClient topicClient, String topicPath, String consumer, AbstractReadEventHandler delegate)
             throws Exception {
         ReaderSettings readerSettings = readerSettings(topicPath, consumer);
-        // [BEGIN topic_handler_settings]
+        // [START topic_handler_settings]
         ReadEventHandlersSettings handlerSettings = ReadEventHandlersSettings.newBuilder()
               .setEventHandler(new Handler())
               .build();
@@ -432,7 +432,7 @@ public final class TopicExample {
         processor = message -> checkMessage(message);
         activeCollector = handler;
         handlerSettings = ReadEventHandlersSettings.newBuilder().setEventHandler(handler).build();
-        // [BEGIN topic_async_reader]
+        // [START topic_async_reader]
         AsyncReader reader = topicClient.createAsyncReader(readerSettings, handlerSettings);
         // Init in background
         reader.init()
@@ -455,7 +455,7 @@ public final class TopicExample {
         String consumerName = "selectors";
         topicClient.createTopic(anotherTopic, CreateTopicSettings.newBuilder()
                 .addConsumer(Consumer.newBuilder().setName(consumerName).build()).build()).join().expectSuccess();
-        // [BEGIN topic_reader_selectors]
+        // [START topic_reader_selectors]
         ReaderSettings settings = ReaderSettings.newBuilder()
                 .setConsumerName(consumerName)
                 .addTopic(TopicReadSettings.newBuilder()
@@ -470,7 +470,7 @@ public final class TopicExample {
         // [END topic_reader_selectors]
         SyncReader reader = topicClient.createSyncReader(settings);
         try {
-        // [BEGIN topic_sync_reader_background]
+        // [START topic_sync_reader_background]
         reader.init();
         // [END topic_sync_reader_background]
             checkMessage(reader.receive(30, TimeUnit.SECONDS));
@@ -484,7 +484,7 @@ public final class TopicExample {
         Collector handler = new Collector(new ConsumerlessHandler(), EXPECTED);
         processor = message -> checkMessage(message);
         activeCollector = handler;
-        // [BEGIN topic_no_consumer]
+        // [START topic_no_consumer]
         ReaderSettings settings = ReaderSettings.newBuilder()
                 .withoutConsumer()
                 .addTopic(TopicReadSettings.newBuilder()
@@ -518,7 +518,7 @@ public final class TopicExample {
         SyncReader reader = topicClient.createSyncReader(readerSettings(topicPath, "metadata"));
         try {
             reader.initAndWait();
-            // [BEGIN topic_read_metadata]
+            // [START topic_read_metadata]
             tech.ydb.topic.read.Message message = reader.receive();
             List<MetadataItem> metadata = message.getMetadataItems();
             // [END topic_read_metadata]
@@ -539,7 +539,7 @@ public final class TopicExample {
             long partitionID = message.getPartitionSession().getPartitionId();
             String consumer = "outside";
             long offset = message.getOffset() + 1;
-            // [BEGIN topic_commit_outside]
+            // [START topic_commit_outside]
             TopicClient client = topicClient;
 
             String sessionID = reader.getSessionId();
@@ -575,7 +575,7 @@ public final class TopicExample {
                     try (Session session = tableClient.createSession(Duration.ofSeconds(10)).join().getValue()) {
                         TableTransaction transaction = session.createNewTransaction(TxMode.SERIALIZABLE_RW);
                         transaction.executeDataQuery("SELECT 1").join().getValue();
-                        // [BEGIN topic_read_tx_sync]
+                        // [START topic_read_tx_sync]
                         tech.ydb.topic.read.Message message = reader.receive(ReceiveSettings.newBuilder()
                               .setTransaction(transaction)
                               .build());
@@ -607,7 +607,7 @@ public final class TopicExample {
         SyncWriter writer = topicClient.createSyncWriter(writerSettings(topicPath));
         try {
             writer.initAndWait();
-            // [BEGIN topic_write_tx_sync]
+            // [START topic_write_tx_sync]
             // creating a session in the table service
             Result<Session> sessionResult = tableClient.createSession(Duration.ofSeconds(10)).join();
             if (!sessionResult.isSuccess()) {
@@ -660,7 +660,7 @@ public final class TopicExample {
         int index = 0;
         try {
             writer.init().get(30, TimeUnit.SECONDS);
-            // [BEGIN topic_write_tx_async]
+            // [START topic_write_tx_async]
             // creating a session in the table service
             Result<Session> sessionResult = tableClient.createSession(Duration.ofSeconds(10)).join();
             if (!sessionResult.isSuccess()) {
@@ -766,7 +766,7 @@ public final class TopicExample {
         private static final long serialVersionUID = 1L;
     }
 
-    // [BEGIN topic_read_batch]
+    // [START topic_read_batch]
     private static class Handler extends AbstractReadEventHandler {
       @Override
       public void onMessages(DataReceivedEvent event) {
@@ -777,7 +777,7 @@ public final class TopicExample {
     }
     // [END topic_read_batch]
 
-    // [BEGIN topic_read_batch_individual_commit]
+    // [START topic_read_batch_individual_commit]
     private static class CommittingHandler extends AbstractReadEventHandler {
       @Override
       public void onMessages(DataReceivedEvent event) {
@@ -796,7 +796,7 @@ public final class TopicExample {
     // [END topic_read_batch_individual_commit]
 
     private static class BatchCommitHandler extends AbstractReadEventHandler {
-        // [BEGIN topic_read_batch_commit]
+        // [START topic_read_batch_commit]
         @Override
         public void onMessages(DataReceivedEvent event) {
           for (tech.ydb.topic.read.Message message : event.getMessages()) {
@@ -819,7 +819,7 @@ public final class TopicExample {
     private static class OffsetHandler extends Handler {
         private final long lastReadOffset = 0L;
         private final long lastCommitOffset = 0L;
-        // [BEGIN topic_client_offset]
+        // [START topic_client_offset]
         @Override
         public void onStartPartitionSession(StartPartitionSessionEvent event) {
             event.confirm(StartPartitionSessionSettings.newBuilder()
@@ -832,7 +832,7 @@ public final class TopicExample {
 
     private static class ConsumerlessHandler extends Handler {
         private final long lastReadOffset = 0L;
-        // [BEGIN topic_no_consumer_offset]
+        // [START topic_no_consumer_offset]
         @Override
         public void onStartPartitionSession(StartPartitionSessionEvent event) {
             event.confirm(StartPartitionSessionSettings.newBuilder()
@@ -846,7 +846,7 @@ public final class TopicExample {
         @Override
         public void onMessages(DataReceivedEvent event) { }
 
-        // [BEGIN topic_soft_stop]
+        // [START topic_soft_stop]
         @Override
         public void onStopPartitionSession(StopPartitionSessionEvent event) {
           logger.info("Partition session {} stopped. Committed offset: {}", event.getPartitionSessionId(),
@@ -859,7 +859,7 @@ public final class TopicExample {
           event.confirm();
         }
         // [END topic_soft_stop]
-        // [BEGIN topic_hard_stop]
+        // [START topic_hard_stop]
         @Override
         public void onPartitionSessionClosed(PartitionSessionClosedEvent event) {
           logger.info("Partition session {} is closed.", event.getPartitionSession().getPartitionId());
@@ -871,7 +871,7 @@ public final class TopicExample {
         private final TableClient tableClient;
         private AsyncReader reader;
         private TransactionHandler(TableClient tableClient) { this.tableClient = tableClient; }
-        // [BEGIN topic_read_tx_async]
+        // [START topic_read_tx_async]
         @Override
         public void onMessages(DataReceivedEvent event) {
           for (tech.ydb.topic.read.Message message : event.getMessages()) {
